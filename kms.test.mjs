@@ -5,7 +5,7 @@ import { createVault } from './kms.mjs'
 const account = { gateway: 'https://example.org/api', tenantId: 'tenant', principalId: 'alice' }
 const scope = { ...account, appId: 'unixfs', bucketId: 'bk' }
 const push = { push_id: 'put', base_revision: 0, candidate_root: 'bafkqaaa', message: '文件 <&>' }
-const storedID = JSON.stringify([account.gateway, account.principalId])
+const storedID = JSON.stringify([account.gateway, account.tenantId, account.principalId])
 
 // Model just the IndexedDB operations used by the vault. Each queued callback
 // performs one complete transaction, including the synchronous add in onsuccess.
@@ -47,7 +47,7 @@ function storage() {
   }
 }
 
-test('reads the existing Console key and matches the Go vector and a follow-up Console push', async () => {
+test('reads the account device key and matches the Go vector and a follow-up Console push', async () => {
   const indexedDB = storage()
   const raw = 'O2onvM62pC1io6jQKm8Nc2UyFXcd4kOmOsBIoYtZ2ik'
   const seed = Buffer.from('302e020100300506032b657004220420' + '00'.repeat(32), 'hex')
@@ -78,6 +78,7 @@ test('parallel signers converge on one non-exportable key, with separate account
   assert.equal(key.public_key, commit.public_key)
   assert.equal(indexedDB.records.get(storedID).privateKey.extractable, false)
   assert.deepEqual(await b.publicKey({ ...scope, bucketId: 'another' }), key)
+  assert.notEqual((await a.publicKey({ ...account, tenantId: 'elsewhere' })).id, key.id)
   assert.notEqual((await a.publicKey({ ...account, principalId: 'bob' })).id, key.id)
   assert.notEqual((await a.publicKey({ ...account, gateway: 'https://other.org/api' })).id, key.id)
 })

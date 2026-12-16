@@ -40,7 +40,8 @@ must enforce permissions on requests arriving through its bridge.
 
 Signing follows the existing Gateway client commit format. The vault exposes
 no arbitrary byte signing API. The Console retains its IndexedDB database
-`malt-commit-keys`, store `keys`, and JSON key `[gateway, principalId]`.
+`malt-commit-keys`, store `keys`, and uses the key `[gateway, tenantId, principalId]`.
+Existing installations get a new device fingerprint on first use.
 The private key is non-extractable. When IndexedDB is absent, a vault can
 sign with an in-memory identity that lasts for that instance. An IndexedDB
 error propagates to the host to prevent a silent identity change.

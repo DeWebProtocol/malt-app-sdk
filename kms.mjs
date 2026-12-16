@@ -125,9 +125,8 @@ async function persistentKey(indexedDB, id, generate) {
 
 export function createVault({ indexedDB = globalThis.indexedDB, crypto = globalThis.crypto } = {}) {
   const ephemeral = new Map()
-  function signingPair({ gateway, principalId }) {
-    // Preserve the Console's existing device identity across upgrades.
-    const id = JSON.stringify([gateway, principalId])
+  function signingPair({ gateway, tenantId, principalId }) {
+    const id = JSON.stringify([gateway, tenantId, principalId])
     const generate = () => crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify'])
     if (indexedDB) return persistentKey(indexedDB, id, generate)
     if (!ephemeral.has(id)) {
