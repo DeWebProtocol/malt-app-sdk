@@ -1,0 +1,10 @@
+{
+  "name": "@dewebprotocol/malt-app",
+  "version": "0.0.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": { ".": { "types": "./index.d.ts", "import": "./index.mjs" } },
+  "scripts": { "test": "node --test --test-concurrency=1" },
+  "engines": { "node": ">=22.12" }
+}
